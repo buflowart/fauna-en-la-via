@@ -85,6 +85,11 @@ h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01e
 .splist .chip[aria-pressed="true"] { background: var(--accent); border-color: #14241B; color: var(--accent-ink); }
 .splist .chip[aria-pressed="true"] em, .splist .chip[aria-pressed="true"] small { color: var(--accent-ink); }
 .spnow { font-size: 13px; margin: 8px 0 0; }
+.paso-ico i { position: absolute; left: 0; top: 7px; width: 36px; height: 8px; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 0 0 1px #14241B; display: block; }
+.paso-ico i.alto { background: #F2B705; }
+.paso-ico i.bajo { background: #14241B; }
+.paso-ico i.nv { opacity: .6; }
+.paso-key { display: inline-block; width: 22px; height: 7px; border-radius: 4px; border: 1px solid #fff; box-shadow: 0 0 0 1px #14241B; vertical-align: middle; margin: 0 4px 0 8px; }
 .switch { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; margin-top: 8px; }
 .status-line { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .conn { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 4px; }
@@ -207,6 +212,7 @@ label.f small { font-weight: 400; color: var(--muted); }
         <p class="spnow" id="spNow" role="status" hidden></p>
       </details>
       <div id="map" class="lmap"></div>
+      <label class="switch"><input type="checkbox" id="showPasos" checked> <span>Pasos de fauna <i class="paso-key" style="background:#F2B705"></i>elevado <i class="paso-key" style="background:#14241B"></i>subterráneo o bajo viaducto (tenues: sin verificar en campo)</span></label>
       <label class="switch"><input type="checkbox" id="showPend"> Mostrar también registros sin validar</label>
       <label class="switch"><input type="checkbox" id="soloAmen"> Solo especies amenazadas <span class="amen-key">(anillo rojo: CR, EN o VU; anillo gris: casi amenazada)</span></label>
       <div class="views" role="group" aria-label="Vista del mapa">
@@ -455,6 +461,8 @@ label.f small { font-weight: 400; color: var(--muted); }
     B.lI = [L.imageOverlay("capas/ideam-corredor.png", d.limites, { pane: "conn", opacity: .7, className: "px", alt: "Bosque natural 2025 en el corredor (IDEAM)" })];
     B.layers = B.src === "ideam" ? B.lI : B.lH;
     B.lines = [L.polyline(d.via, { pane: "conn", color: css("--ink"), weight: 3, opacity: .9 })];
+    (Array.isArray(d.via[0][0]) ? d.via : [d.via]).forEach(function (l) { for (var i = 1; i < l.length; i++) viaSegs.push([l[i - 1], l[i]]); });
+    drawPasos();
     if (view === "bosque") setView("bosque");
   }).catch(function () { VIEWS.bosque.data = null; $("viewInfo").innerHTML = '<p class="caveat">No se pudo cargar el análisis de bosque.</p>'; });
   setView(view);
@@ -479,6 +487,48 @@ label.f small { font-weight: 400; color: var(--muted); }
     if (i.uicn) p.push(AMEN_COD[i.uicn] + " (" + i.uicn + ") según la UICN");
     return '<br><b style="color:' + (i.amenazada ? "#B3261E" : "var(--muted)") + '">' + (i.amenazada ? "Especie amenazada: " : "") + esc(p.join(" · ")) + "</b>";
   }
+  /* pasos de fauna: copia pública en capas/pasos-de-fauna.csv; cada uno es una marca atravesada sobre la vía */
+  map.createPane("pasos"); map.getPane("pasos").style.zIndex = 390;
+  var pasoLayer = L.layerGroup().addTo(map), pasos = [], viaSegs = [];
+  function rumboVia(lat, lon) {
+    var best = null, k = Math.cos(lat * Math.PI / 180);
+    viaSegs.forEach(function (s) {
+      var ax = (s[0][1] - lon) * k, ay = s[0][0] - lat, bx = (s[1][1] - lon) * k, by = s[1][0] - lat, dx = bx - ax, dy = by - ay;
+      var u = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(ax + u * dx, ay + u * dy);
+      if (!best || d < best.d) best = { d: d, ang: Math.atan2(dx, dy) * 180 / Math.PI };
+    });
+    if (best && best.d < .005) return best.ang;
+    /* fuera del trazado: se toma la dirección hacia el paso vecino más cercano */
+    var vec = null;
+    pasos.forEach(function (q) {
+      var dx = (+q.longitud - lon) * k, dy = +q.latitud - lat, d = Math.hypot(dx, dy);
+      if (d > .002 && d < .05 && (!vec || d < vec.d)) vec = { d: d, ang: Math.atan2(dx, dy) * 180 / Math.PI };
+    });
+    return vec ? vec.ang : 0;
+  }
+  function pasoTipo(p) {
+    if (/^A[ée]reo/.test(p.tipo)) return ["alto", "Elevado (arborícola), por encima de la vía"];
+    if (p.tipo === "Viaducto") return ["bajo", "Por debajo de la vía (viaducto)"];
+    return ["bajo", "Subterráneo (terrestre), por debajo de la vía"];
+  }
+  function drawPasos() {
+    pasoLayer.clearLayers();
+    if (!$("showPasos").checked) return;
+    pasos.forEach(function (p) {
+      var t = pasoTipo(p), si = p.verificado === "si";
+      /* rumbo medido desde el norte; la barra horizontal girada ese ángulo queda atravesada a la vía */
+      var icon = L.divIcon({ className: "paso-ico", iconSize: [36, 22], html: '<i class="' + t[0] + (si ? "" : " nv") + '" style="transform:rotate(' + rumboVia(+p.latitud, +p.longitud).toFixed(0) + 'deg)"></i>' });
+      L.marker([+p.latitud, +p.longitud], { icon: icon, pane: "pasos", title: p.nombre }).addTo(pasoLayer)
+        .bindPopup('<div class="pt-t">' + esc(p.nombre) + '</div><div class="pt-m"><b>' + t[1] + "</b><br>" + esc(p.uf) + ", PR " + esc(p.pr) + "<br>" + (si ? "Verificado en campo" : "Sin verificar en campo") + "</div>");
+    });
+  }
+  fetch("capas/pasos-de-fauna.csv").then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
+    var rows = parseCSV(txt), H = rows[0];
+    pasos = rows.slice(1).filter(function (r) { return r[0]; }).map(function (r) { var o = {}; H.forEach(function (h, i) { o[h] = r[i]; }); return o; });
+    drawPasos();
+  }).catch(function () {});
+  $("showPasos").addEventListener("change", drawPasos);
+
   function visible() { return recs.filter(function (r) { return r.lat != null && (st.sp ? r.species === st.sp : st.groups[r.group]) && (r.status === "validado" || st.pend) && (!st.amen || (amenInfo(r) || {}).amenazada); }); }
   function popupHtml(r) {
     return '<div class="pop">' + photoHtml(r) + '<div class="pt-t"><span class="tag" style="background:var(' + GROUPS[r.group][1] + ')">' + GROUPS[r.group][0] + "</span> " + title(r) + "</div>" +

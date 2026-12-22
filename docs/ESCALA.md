@@ -40,7 +40,7 @@
 
 ### Etapa 2 — crecimiento
 - **Supabase Pro:** desde 25 USD al mes, con 8 GB de base, 100 GB de archivos y 250 GB de salida; no se pausa. Excedentes: 0,125 USD por GB de base y 0,09 USD por GB de salida ([supabase.com/pricing](https://supabase.com/pricing), 16 nov 2026).
-- **R2 por encima de lo gratuito:** 0,015 USD por GB al mes. 100 GB de fotos (unas 330.000) cuestan cerca de 1,35 USD al mes.
+- **R2 por encima de lo gratuito:** 0,0185 USD por GB al mes para suscripciones nuevas desde el 2027-01-01 (las anteriores conservan 0,015 hasta el 2027-03-15). 100 GB de fotos (unas 330.000) cuestan cerca de 1,67 USD al mes ([developers.cloudflare.com/r2/pricing](https://developers.cloudflare.com/r2/pricing/), 2026-12-22).
 - **Migración de 1 a 2:** es un cambio de plan en el mismo proyecto. No se mueve ningún dato.
 - **Qué se rompe primero:** la cola de validación, no los servidores. Con 50 reportes al día, una sola persona no da abasto.
 

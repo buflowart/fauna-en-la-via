@@ -59,6 +59,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 @media (max-aspect-ratio: 1/1) {
   #portada #paso1 { bottom: auto; top: 41%; gap: 8px; }
   #portada #paso1 img { display: none; }
+  /* en vertical el ocelote queda abajo: su texto va arriba, sobre el asfalto */
+  #portada #paso2 { bottom: auto; top: 9svh; left: 16px; right: 16px; padding: 14px; border-radius: 10px; background: #06100ab3; }
   #portada .shade { background: linear-gradient(0deg, #06100ac0 0%, #06100a66 40%, transparent 70%); }
 }
 .pop-senal { float: right; width: 52px; height: 52px; margin: 4px 0 2px 6px; }
@@ -217,8 +219,8 @@ label.f small { font-weight: 400; color: var(--muted); }
       <a class="btn irMapa" href="#contenido">Ver el mapa</a>
     </div>
     <div class="step off" id="paso2">
-      <p><b>Ocelote</b> (<em>Leopardus pardalis</em>). Autopista al Río Magdalena 2, 22 de marzo de 2026.</p>
-      <p>Cada foto con su ubicación se vuelve evidencia para pedir pasos de fauna.</p>
+      <p><b>Ocelote</b> (<em>Leopardus pardalis</em>)<br>Autopista al Río Magdalena 2<br>22 de marzo de 2026</p>
+      <p>Cada registro con su ubicación es evidencia esencial para pedir adecuaciones en las vías que sean apropiadas para la fauna silvestre colombiana.</p>
       <a class="btn irMapa" href="#contenido">Ver el mapa</a>
     </div>
   </div>
@@ -799,7 +801,7 @@ label.f small { font-weight: 400; color: var(--muted); }
     setTimeout(function () { map.invalidateSize(); pmap.invalidateSize(); }, 50);
   }
   document.querySelectorAll(".tab").forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.v); }); });
-  $("chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; st.groups[b.dataset.g] = !st.groups[b.dataset.g]; drawChips(); drawPoints(); });
+  $("chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; var g = b.dataset.g, solo = GORDER.every(function (k) { return st.groups[k] === (k === g); }); GORDER.forEach(function (k) { st.groups[k] = solo || k === g; }); drawChips(); drawPoints(); });
   $("soloAmen").addEventListener("change", function (e) { st.amen = e.target.checked; drawPoints(); });
   $("showPend").addEventListener("change", function (e) { st.pend = e.target.checked; drawSpecies(); drawPoints(); });
   $("hot").addEventListener("click", function (e) {
@@ -851,6 +853,7 @@ label.f small { font-weight: 400; color: var(--muted); }
   /* portada: acercamiento al bajar */
   (function () {
     var sec = $("portada"), stage = sec.querySelector(".stage"), img = sec.querySelector(".foto");
+    var grandes = {};
     function mix(a, b, t) { return a + (b - a) * t; }
     function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
     function draw() {
@@ -860,9 +863,13 @@ label.f small { font-weight: 400; color: var(--muted); }
       var k = clamp((t - .1) / .7, 0, 1), e = k * k * (3 - 2 * k);
       /* en pantalla vertical va la foto girada: el carro arriba y el ocelote abajo */
       var src = tall ? "assets/portada-vertical.jpg" : "assets/portada.jpg";
+      /* abre con la liviana; al empezar a bajar se pide la de alta resolución y se cambia cuando llega */
+      var hd = src.replace(".jpg", "-hd.jpg");
+      if (t > 0 && !(hd in grandes)) { grandes[hd] = false; var pre = new Image(); pre.onload = function () { grandes[hd] = true; draw(); }; pre.src = hd; }
+      if (grandes[hd]) src = hd;
       if (img.getAttribute("src") !== src) img.setAttribute("src", src);
       var iw = tall ? 3 : 4, ih = tall ? 4 : 3;
-      var s = Math.max(W / iw, H / ih) * mix(1, tall ? 1.9 : 2.2, e), w = iw * s, h = ih * s;
+      var s = Math.max(W / iw, H / ih) * mix(1, tall ? 1.5 : 1.6, e), w = iw * s, h = ih * s;
       img.style.width = w + "px"; img.style.height = h + "px";
       img.style.left = clamp(W / 2 - mix(.5, tall ? .5 : .8, e) * w, W - w, 0) + "px";
       img.style.top = clamp(H * mix(.5, .42, e) - mix(.5, tall ? .8 : .5, e) * h, H - h, 0) + "px";

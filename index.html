@@ -104,7 +104,7 @@ h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01e
 .splist .chip[aria-pressed="true"] { background: var(--accent); border-color: #14241B; color: var(--accent-ink); }
 .splist .chip[aria-pressed="true"] em, .splist .chip[aria-pressed="true"] small { color: var(--accent-ink); }
 .spnow { font-size: 13px; margin: 8px 0 0; }
-.paso-ico i { position: absolute; left: 0; top: 7px; width: 36px; height: 8px; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 0 0 1px #14241B; display: block; }
+.paso-ico i { position: absolute; left: calc(18px - var(--paso-w, 36px) / 2); top: calc(11px - var(--paso-h, 8px) / 2); width: var(--paso-w, 36px); height: var(--paso-h, 8px); border-radius: 4px; border: var(--paso-b, 2px) solid #fff; box-shadow: 0 0 0 1px #14241B; display: block; }
 .paso-ico i.alto { background: #F2B705; }
 .paso-ico i.bajo { background: #14241B; }
 .paso-ico i.nv { opacity: .6; }
@@ -162,9 +162,9 @@ h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01e
 .pop .photo { aspect-ratio: 1; }
 .photo a { color: var(--ink); font-weight: 600; }
 .photo img { cursor: zoom-in; }
-.fz { position: fixed; inset: 0; z-index: 2000; background: rgba(8,14,11,.94); display: flex; flex-direction: column; touch-action: none; }
+.fz { position: fixed; inset: 0; bottom: auto; height: 100dvh; z-index: 2000; background: rgba(8,14,11,.94); display: flex; flex-direction: column; touch-action: none; }
 .fz[hidden] { display: none; }
-.fz-stage { flex: 1; overflow: hidden; display: grid; place-items: center; cursor: grab; }
+.fz-stage { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); place-items: center; cursor: grab; }
 .fz-stage.mov { cursor: grabbing; }
 .fz-stage img { max-width: 100%; max-height: 100%; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; will-change: transform; }
 .fz-bar { display: flex; gap: 8px; justify-content: center; align-items: center; padding: 10px; }
@@ -525,7 +525,12 @@ label.f small { font-weight: 400; color: var(--muted); }
     if (i.uicn) p.push(AMEN_COD[i.uicn] + " (" + i.uicn + ") según la UICN");
     return '<br><b style="color:' + (i.amenazada ? "#B3261E" : "var(--muted)") + '">' + (i.amenazada ? "Especie amenazada: " : "") + esc(p.join(" · ")) + "</b>";
   }
-  /* pasos de fauna: copia pública en capas/pasos-de-fauna.csv; cada uno es una marca atravesada sobre la vía */
+  /* pasos de fauna: copia pública en capas/pasos-de-fauna.csv; cada uno es una marca atravesada sobre la vía, más pequeña de lejos */
+  function tamanoPasos() {
+    var z = map.getZoom(), t = z <= 9 ? [10, 5, 1] : z <= 11 ? [16, 6, 1] : z <= 13 ? [26, 7, 2] : [36, 8, 2], el = map.getContainer();
+    ["--paso-w", "--paso-h", "--paso-b"].forEach(function (v, i) { el.style.setProperty(v, t[i] + "px"); });
+  }
+  map.on("zoomend", tamanoPasos); tamanoPasos();
   map.createPane("pasos"); map.getPane("pasos").style.zIndex = 390;
   var pasoLayer = L.layerGroup().addTo(map), pasos = [], viaSegs = [];
   function rumboVia(lat, lon) {
@@ -554,8 +559,8 @@ label.f small { font-weight: 400; color: var(--muted); }
     if (!$("showPasos").checked) return;
     pasos.forEach(function (p) {
       var t = pasoTipo(p), si = p.verificado === "si";
-      /* rumbo medido desde el norte; la barra horizontal girada ese ángulo queda atravesada a la vía */
-      var icon = L.divIcon({ className: "paso-ico", iconSize: [36, 22], html: '<i class="' + t[0] + (si ? "" : " nv") + '" style="transform:rotate(' + rumboVia(+p.latitud, +p.longitud).toFixed(0) + 'deg)"></i>' });
+      /* rumbo desde el norte (columna "rumbo", tomada de OpenStreetMap; si falta, se estima); la barra horizontal girada ese ángulo queda atravesada a la vía */
+      var icon = L.divIcon({ className: "paso-ico", iconSize: [36, 22], html: '<i class="' + t[0] + (si ? "" : " nv") + '" style="transform:rotate(' + (p.rumbo ? +p.rumbo : rumboVia(+p.latitud, +p.longitud)).toFixed(0) + 'deg)"></i>' });
       L.marker([+p.latitud, +p.longitud], { icon: icon, pane: "pasos", title: p.nombre }).addTo(pasoLayer)
         .bindPopup('<div class="pt-t">' + esc(p.nombre) + '</div><div class="pt-m"><b>' + t[1] + "</b><br>" + (p.concesion === "ADN" ? "Autopistas del Nordeste" : "Autopista Río Magdalena 2") + " · " + esc(p.uf) + (p.pr ? ", PR " + esc(p.pr) : "") + "<br>" + (p.concesion === "ADN" ? "Según datos de la concesión<br>" : "") + (si ? "Verificado en campo" : "Sin verificar en campo") + "</div>");
     });
@@ -574,6 +579,8 @@ label.f small { font-weight: 400; color: var(--muted); }
     [/^(Alouatta|Aotus|Ateles|Cebus|Sapajus|Saimiri|Lagothrix|Saguinus|Oedipomidas|Callicebus|Plecturocebus|Cheracebus)\b/, "mono"],
     [/^(Tamandua|Myrmecophaga|Cyclopes)\b/, "oso-hormiguero"], [/^(Bradypus|Choloepus)\b/, "perezoso"], [/^(Dasypus|Cabassous)\b/, "armadillo"],
     [/^(Didelphis|Marmosa|Caluromys|Chironectes|Metachirus|Philander)\b/, "zarigueya"], [/^Cerdocyon\b/, "zorro"], [/^Hydrochoerus\b/, "chiguiro"],
+    [/^Procyon\b/, "mapache"], [/^(Coragyps|Cathartes)\b/, "gallinazo"], [/^(Decapoda|Brachyura|Hypolobocera|Neostrengeria|Strengeriana)\b/, "cangrejo"],
+    [/^(Chiroptera|Phyllostomidae|Artibeus|Carollia|Phyllostomus|Desmodus|Glossophaga|Sturnira|Uroderma|Platyrrhinus|Noctilio|Saccopteryx|Molossus|Myotis|Eptesicus)\b/, "murcielago"],
     [/^(Boa|Bothrops|Porthidium|Micrurus|Spilotes|Chironius|Erythrolamprus|Leptophis|Oxybelis|Epicrates|Corallus|Clelia|Drymarchon|Drymobius|Lampropeltis|Oxyrhopus|Sibon|Imantodes|Leptodeira|Dendrophidion|Mastigodryas|Phrynonax|Liotyphlops|Amerotyphlops|Atractus|Helicops|Ninia|Dipsas|Tantilla|Xenodon|Pseudoboa|Rhinobothryum|Serpentes)\b/, "serpiente"],
     [/^(Iguana|Basiliscus|Ameiva|Holcosus|Tupinambis|Anolis|Gonatodes|Cnemidophorus)\b/, "lagarto"]
   ];
@@ -582,10 +589,22 @@ label.f small { font-weight: 400; color: var(--muted); }
     return null;
   }
   function ponerSenal(sp) { $("senal").src = senalDe(sp) || "assets/senal-ocelote.svg"; }
+  /* las tres concesiones son de cuarta generación (4G) */
+  var CONCESIONES = { ARM: "Autopista Río Magdalena 2", ADN: "Autopistas del Nordeste (Conexión Norte)", VDN: "Vías del Nus" };
+  function concesion(r) { return CONCESIONES[r.id.split("-")[0]] || null; }
+  function metros(a, b, c, d) { var k = Math.PI / 180, x = (d - b) * k * Math.cos((a + c) / 2 * k), y = (c - a) * k; return Math.hypot(x, y) * 6371000; }
+  /* solo donde hay inventario de pasos (ARM y ADN); distancia en línea recta */
+  function pasoTxt(r) {
+    if (!/^(ARM|ADN)-/.test(r.id) || r.lat == null || !pasos.length) return "";
+    var m = null;
+    pasos.forEach(function (p) { var d = metros(r.lat, r.lon, +p.latitud, +p.longitud); if (!m || d < m.d) m = { d: d, p: p }; });
+    if (m.d > 1000) return "Sin paso de fauna registrado a menos de 1 km";
+    return "Atropellamiento a " + Math.round(m.d) + " m de un paso de fauna: " + m.p.nombre + (m.p.verificado === "si" ? "" : " (sin verificar en campo)");
+  }
   function popupHtml(r) {
     return '<div class="pop">' + photoHtml(r) + (senalDe(r.species) ? '<img class="pop-senal" src="' + senalDe(r.species) + '" alt="">' : "") + '<div class="pt-t"><span class="tag" style="background:var(' + GROUPS[r.group][1] + ')">' + GROUPS[r.group][0] + "</span> " + title(r) + "</div>" +
-      '<div class="pt-m">' + esc(r.id) + " · " + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "<br>" + fmtDate(r.date, r.hour) + " · " + (r.status === "validado" ? "Validado" : "Sin validar") + amenTxt(r) +
-      '<br><span class="mono">' + coordsTxt(r) + "</span></div></div>";
+      '<div class="pt-m">' + (concesion(r) ? esc(concesion(r)) + " · 4G<br>" : "") + esc(r.id) + " · " + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "<br>" + fmtDate(r.date, r.hour) + " · " + (r.status === "validado" ? "Validado" : "Sin validar") + amenTxt(r) +
+      (pasoTxt(r) ? "<br>" + esc(pasoTxt(r)) : "") + '<br><span class="mono">' + coordsTxt(r) + "</span></div></div>";
   }
   function markStyle(r) {
     var c = gcol(r.group), pend = r.status === "pendiente", dim = st.hl && st.hl !== r.road, sel = st.sel === r.id;
@@ -677,11 +696,10 @@ label.f small { font-weight: 400; color: var(--muted); }
     if (!r) { el.innerHTML = '<p class="empty">Toca un punto del mapa para ver el registro con su foto, tramo y coordenadas.</p>'; return; }
     el.innerHTML = photoHtml(r) +
       '<dl class="dl"><dt>Especie</dt><dd><span class="tag" style="background:var(' + GROUPS[r.group][1] + ')">' + GROUPS[r.group][0] + "</span> " + title(r) + "</dd>" +
-      "<dt>Registro</dt><dd>" + esc(r.id) + "</dd><dt>Tramo</dt><dd>" + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "</dd><dt>Fecha</dt><dd>" + fmtDate(r.date, r.hour) + "</dd>" +
+      "<dt>Registro</dt><dd>" + esc(r.id) + "</dd>" + (concesion(r) ? "<dt>Concesión</dt><dd>" + esc(concesion(r)) + "</dd><dt>Obra vial</dt><dd>Cuarta generación (4G)</dd>" : "") + "<dt>Tramo</dt><dd>" + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "</dd><dt>Fecha</dt><dd>" + fmtDate(r.date, r.hour) + "</dd>" +
       '<dt>Coordenadas</dt><dd class="mono">' + coordsTxt(r) + "</dd>" +
-      (r.structure ? "<dt>Estructura</dt><dd>" + esc(r.structure) + (r.dist ? " (" + esc(r.dist) + " m)" : "") + "</dd>" : "") +
-      "<dt>Estado</dt><dd>" + (r.status === "validado" ? '<span class="status">Validado</span>' : '<span class="status p">Sin validar</span>') + "</dd>" +
-      (r.note ? "<dt>Notas</dt><dd>" + esc(r.note) + "</dd>" : "") + "</dl>";
+      (pasoTxt(r) ? "<dt>Paso de fauna</dt><dd>" + esc(pasoTxt(r)) + "</dd>" : "") +
+      "<dt>Estado</dt><dd>" + (r.status === "validado" ? '<span class="status">Validado</span>' : '<span class="status p">Sin validar</span>') + "</dd>" + "</dl>";
   }
   function speciesOptions(sel) {
     return SPECIES.map(function (s) { return "<option" + (s[0] === sel ? " selected" : "") + ">" + esc(s[0]) + "</option>"; }).join("");
@@ -692,7 +710,7 @@ label.f small { font-weight: 400; color: var(--muted); }
     $("vlist").innerHTML = pend.length ? pend.map(function (r) {
       return '<article class="vcard">' + photoHtml(r) + "<div>" +
         '<dl class="dl" style="margin-top:0"><dt>Registro</dt><dd>' + esc(r.id) + "</dd><dt>Tramo</dt><dd>" + esc(r.road) + "</dd><dt>Fecha</dt><dd>" + fmtDate(r.date, r.hour) +
-        '</dd><dt>Coordenadas</dt><dd class="mono">' + coordsTxt(r) + "</dd>" + (r.note ? "<dt>Notas</dt><dd>" + esc(r.note) + "</dd>" : "") + "</dl>" +
+        '</dd><dt>Coordenadas</dt><dd class="mono">' + coordsTxt(r) + "</dd>" + "</dl>" +
         '<label class="f" style="margin-top:10px" for="sp-' + esc(r.id) + '">Especie confirmada<select class="inp" id="sp-' + esc(r.id) + '">' + speciesOptions(r.species) + "</select></label>" +
         '<div class="acts"><button class="btn" type="button" data-ok="' + esc(r.id) + '">Validar</button><button class="btn no" type="button" data-no="' + esc(r.id) + '">Rechazar</button></div></div></article>';
     }).join("") : '<div class="panel"><p class="hint">No hay registros sin validar.</p></div>';

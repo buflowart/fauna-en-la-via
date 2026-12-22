@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Fauna en la Vía</title>
+<link rel="icon" href="assets/senal-ocelote.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,8 +44,26 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.sign { flex: none; width: 46px; height: 46px; transform: rotate(45deg); background: var(--accent); border: 3px solid #14241B; border-radius: 5px; display: grid; place-items: center; margin: 6px; }
-.sign span { transform: rotate(-45deg); font-family: var(--font-display); font-weight: 900; font-size: 24px; color: #14241B; }
+.sign { flex: none; width: 66px; height: 66px; display: block; }
+/* Portada: la foto con el texto encima; al bajar, se acerca al ocelote */
+#portada { height: 260svh; position: relative; margin: -20px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 24px calc(-1 * max(16px, env(safe-area-inset-left, 0px))); color: #F1F6F0; }
+#portada .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0E1913; }
+#portada .foto { position: absolute; left: 0; top: 0; max-width: none; }
+#portada .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #06100af0 0%, #06100a99 32%, transparent 62%); }
+#portada .step { position: absolute; left: 5vw; right: 5vw; bottom: 7vh; display: grid; gap: 12px; justify-items: start; transition: opacity .25s; text-shadow: 0 1px 6px #000a; }
+#portada .step.off { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+#portada .step img { width: clamp(64px, 9vw, 104px); }
+#portada .step p { margin: 0; max-width: 40ch; font-size: clamp(16px, 1.6vw, 20px); }
+#portada .kicker { font-size: 13px !important; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+#portada .titulo { font-family: var(--font-display); font-stretch: 75%; font-weight: 900; text-transform: uppercase; line-height: .92; font-size: clamp(52px, 9vw, 128px); }
+@media (max-aspect-ratio: 1/1) {
+  #portada #paso1 { bottom: auto; top: 41%; gap: 8px; }
+  #portada #paso1 img { display: none; }
+  #portada .shade { background: linear-gradient(0deg, #06100ac0 0%, #06100a66 40%, transparent 70%); }
+}
+.pop-senal { float: right; width: 52px; height: 52px; margin: 4px 0 2px 6px; }
+#portada .btn { text-decoration: none; text-shadow: none; }
+#portada .credito { position: absolute; right: 12px; top: 10px; font-size: 12px; text-shadow: 0 1px 4px #000; }
 h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01em; text-transform: uppercase; }
 .sub { color: var(--muted); font-size: 14px; max-width: 46ch; margin: 4px 0 0; }
 .tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); padding: 4px; border-radius: 10px; }
@@ -185,10 +204,29 @@ label.f small { font-weight: 400; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="wrap">
+<section id="portada" aria-label="Portada">
+  <div class="stage">
+    <img class="foto" alt="Vista desde el aire: un carro pasa por la vía y en el pasto del borde yace un ocelote atropellado">
+    <div class="shade"></div>
+    <span class="credito">Foto: mrbencho | Nordeste Salvaje</span>
+    <div class="step" id="paso1">
+      <img src="assets/senal-ocelote.svg" alt="">
+      <p class="kicker">Nordeste Salvaje · Antioquia, Colombia</p>
+      <div class="titulo">Fauna en la Vía</div>
+      <p>Mapa colombiano de fauna atropellada. Baja para acercarte ↓</p>
+      <a class="btn irMapa" href="#contenido">Ver el mapa</a>
+    </div>
+    <div class="step off" id="paso2">
+      <p><b>Ocelote</b> (<em>Leopardus pardalis</em>). Autopista al Río Magdalena 2, 22 de marzo de 2026.</p>
+      <p>Cada foto con su ubicación se vuelve evidencia para pedir pasos de fauna.</p>
+      <a class="btn irMapa" href="#contenido">Ver el mapa</a>
+    </div>
+  </div>
+</section>
+<div class="wrap" id="contenido">
   <header class="top">
     <div class="brand">
-      <div class="sign" aria-hidden="true"><span>!</span></div>
+      <img class="sign" id="senal" src="assets/senal-ocelote.svg" alt="">
       <div>
         <h1>Fauna en la Vía</h1>
         <p class="sub">Mapa colombiano de fauna atropellada. Cada foto con su ubicación se vuelve evidencia para pedir pasos de fauna.</p>
@@ -519,7 +557,7 @@ label.f small { font-weight: 400; color: var(--muted); }
       /* rumbo medido desde el norte; la barra horizontal girada ese ángulo queda atravesada a la vía */
       var icon = L.divIcon({ className: "paso-ico", iconSize: [36, 22], html: '<i class="' + t[0] + (si ? "" : " nv") + '" style="transform:rotate(' + rumboVia(+p.latitud, +p.longitud).toFixed(0) + 'deg)"></i>' });
       L.marker([+p.latitud, +p.longitud], { icon: icon, pane: "pasos", title: p.nombre }).addTo(pasoLayer)
-        .bindPopup('<div class="pt-t">' + esc(p.nombre) + '</div><div class="pt-m"><b>' + t[1] + "</b><br>" + esc(p.uf) + ", PR " + esc(p.pr) + "<br>" + (si ? "Verificado en campo" : "Sin verificar en campo") + "</div>");
+        .bindPopup('<div class="pt-t">' + esc(p.nombre) + '</div><div class="pt-m"><b>' + t[1] + "</b><br>" + (p.concesion === "ADN" ? "Autopistas del Nordeste" : "Autopista Río Magdalena 2") + " · " + esc(p.uf) + (p.pr ? ", PR " + esc(p.pr) : "") + "<br>" + (p.concesion === "ADN" ? "Según datos de la concesión<br>" : "") + (si ? "Verificado en campo" : "Sin verificar en campo") + "</div>");
     });
   }
   fetch("capas/pasos-de-fauna.csv").then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (txt) {
@@ -530,8 +568,22 @@ label.f small { font-weight: 400; color: var(--muted); }
   $("showPasos").addEventListener("change", drawPasos);
 
   function visible() { return recs.filter(function (r) { return r.lat != null && (st.sp ? r.species === st.sp : st.groups[r.group]) && (r.status === "validado" || st.pend) && (!st.amen || (amenInfo(r) || {}).amenazada); }); }
+  /* la señal sigue al animal que se mira; si no hay una para él, queda la del ocelote */
+  var SENALES = [
+    [/^Leopardus pardalis/, "ocelote"], [/^(Leopardus|Puma|Panthera|Herpailurus)\b/, "felino"],
+    [/^(Alouatta|Aotus|Ateles|Cebus|Sapajus|Saimiri|Lagothrix|Saguinus|Oedipomidas|Callicebus|Plecturocebus|Cheracebus)\b/, "mono"],
+    [/^(Tamandua|Myrmecophaga|Cyclopes)\b/, "oso-hormiguero"], [/^(Bradypus|Choloepus)\b/, "perezoso"], [/^(Dasypus|Cabassous)\b/, "armadillo"],
+    [/^(Didelphis|Marmosa|Caluromys|Chironectes|Metachirus|Philander)\b/, "zarigueya"], [/^Cerdocyon\b/, "zorro"], [/^Hydrochoerus\b/, "chiguiro"],
+    [/^(Boa|Bothrops|Porthidium|Micrurus|Spilotes|Chironius|Erythrolamprus|Leptophis|Oxybelis|Epicrates|Corallus|Clelia|Drymarchon|Drymobius|Lampropeltis|Oxyrhopus|Sibon|Imantodes|Leptodeira|Dendrophidion|Mastigodryas|Phrynonax|Liotyphlops|Amerotyphlops|Atractus|Helicops|Ninia|Dipsas|Tantilla|Xenodon|Pseudoboa|Rhinobothryum|Serpentes)\b/, "serpiente"],
+    [/^(Iguana|Basiliscus|Ameiva|Holcosus|Tupinambis|Anolis|Gonatodes|Cnemidophorus)\b/, "lagarto"]
+  ];
+  function senalDe(sp) {
+    for (var i = 0; i < SENALES.length; i++) if (SENALES[i][0].test(sp || "")) return SENALES[i][1] === "ocelote" ? "assets/senal-ocelote.svg" : "assets/senales/" + SENALES[i][1] + ".png";
+    return null;
+  }
+  function ponerSenal(sp) { $("senal").src = senalDe(sp) || "assets/senal-ocelote.svg"; }
   function popupHtml(r) {
-    return '<div class="pop">' + photoHtml(r) + '<div class="pt-t"><span class="tag" style="background:var(' + GROUPS[r.group][1] + ')">' + GROUPS[r.group][0] + "</span> " + title(r) + "</div>" +
+    return '<div class="pop">' + photoHtml(r) + (senalDe(r.species) ? '<img class="pop-senal" src="' + senalDe(r.species) + '" alt="">' : "") + '<div class="pt-t"><span class="tag" style="background:var(' + GROUPS[r.group][1] + ')">' + GROUPS[r.group][0] + "</span> " + title(r) + "</div>" +
       '<div class="pt-m">' + esc(r.id) + " · " + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "<br>" + fmtDate(r.date, r.hour) + " · " + (r.status === "validado" ? "Validado" : "Sin validar") + amenTxt(r) +
       '<br><span class="mono">' + coordsTxt(r) + "</span></div></div>";
   }
@@ -549,7 +601,7 @@ label.f small { font-weight: 400; color: var(--muted); }
       m.on("click", function () {
         var prev = st.sel; st.sel = r.id;
         [prev, r.id].forEach(function (id) { var rr = recs.filter(function (q) { return q.id === id; })[0]; if (rr && markers[id]) markers[id].setStyle(markStyle(rr)); });
-        drawDetail();
+        drawDetail(); ponerSenal(r.species);
       });
       markers[r.id] = m;
     });
@@ -587,7 +639,7 @@ label.f small { font-weight: 400; color: var(--muted); }
   $("splist").addEventListener("click", function (e) {
     var b = e.target.closest("[data-sp]"); if (!b) return;
     st.sp = b.dataset.sp && b.dataset.sp !== st.sp ? b.dataset.sp : null;
-    st.sel = null; map.closePopup(); drawSpecies(); drawPoints(); drawDetail();
+    st.sel = null; map.closePopup(); drawSpecies(); drawPoints(); drawDetail(); ponerSenal(st.sp);
     var pts = visible().map(function (r) { return [r.lat, r.lon]; });
     if (!st.sp) fitAll(); else if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 14 });
   });
@@ -722,8 +774,9 @@ label.f small { font-weight: 400; color: var(--muted); }
   })();
 
   /* eventos */
+  function n0(v) { return v !== "mapa"; }
   function show(v) {
-    ["mapa", "reportar", "validar"].forEach(function (n) { $("v-" + n).hidden = n !== v; $("t-" + n).setAttribute("aria-selected", n === v); });
+    $("portada").hidden = n0(v); ["mapa", "reportar", "validar"].forEach(function (n) { $("v-" + n).hidden = n !== v; $("t-" + n).setAttribute("aria-selected", n === v); });
     try { history.replaceState(null, "", "#" + v); } catch (e) {}
     setTimeout(function () { map.invalidateSize(); pmap.invalidateSize(); }, 50);
   }
@@ -777,6 +830,32 @@ label.f small { font-weight: 400; color: var(--muted); }
     $("banner").innerHTML = "<b>No se pudo leer la hoja.</b> Revisa que esté compartida como \"cualquier persona con el link puede ver\" y recarga.";
   });
   var h = location.hash.slice(1); if (h === "reportar" || h === "validar") show(h);
+  /* portada: acercamiento al bajar */
+  (function () {
+    var sec = $("portada"), stage = sec.querySelector(".stage"), img = sec.querySelector(".foto");
+    function mix(a, b, t) { return a + (b - a) * t; }
+    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function draw() {
+      if (sec.hidden) return;
+      var W = stage.clientWidth, H = stage.clientHeight, tall = W < H;
+      var t = clamp((scrollY - sec.offsetTop) / (sec.offsetHeight - H), 0, 1);
+      var k = clamp((t - .1) / .7, 0, 1), e = k * k * (3 - 2 * k);
+      /* en pantalla vertical va la foto girada: el carro arriba y el ocelote abajo */
+      var src = tall ? "assets/portada-vertical.jpg" : "assets/portada.jpg";
+      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+      var iw = tall ? 3 : 4, ih = tall ? 4 : 3;
+      var s = Math.max(W / iw, H / ih) * mix(1, tall ? 1.9 : 2.2, e), w = iw * s, h = ih * s;
+      img.style.width = w + "px"; img.style.height = h + "px";
+      img.style.left = clamp(W / 2 - mix(.5, tall ? .5 : .8, e) * w, W - w, 0) + "px";
+      img.style.top = clamp(H * mix(.5, .42, e) - mix(.5, tall ? .8 : .5, e) * h, H - h, 0) + "px";
+      $("paso1").classList.toggle("off", t > .25);
+      $("paso2").classList.toggle("off", t < .65);
+    }
+    addEventListener("scroll", draw, { passive: true }); addEventListener("resize", draw); img.addEventListener("load", draw);
+    sec.querySelectorAll(".irMapa").forEach(function (a) { a.addEventListener("click", function (ev) { ev.preventDefault(); $("contenido").scrollIntoView({ behavior: "smooth" }); }); });
+    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { scrollTo(0, b.dataset.v === "mapa" ? sec.offsetHeight : 0); draw(); }); });
+    draw();
+  })();
 })();
 </script>
 </body>

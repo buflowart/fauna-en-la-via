@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Fauna en la Vía</title>
-<link rel="icon" href="assets/senal-ocelote.svg" type="image/svg+xml">
+<link rel="icon" href="assets/senales/felino.png" type="image/png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .sign { flex: none; width: 66px; height: 66px; display: block; }
 /* Portada: la foto con el texto encima; al bajar, se acerca al ocelote */
-#portada { height: 260svh; position: relative; margin: -20px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 24px calc(-1 * max(16px, env(safe-area-inset-left, 0px))); color: #F1F6F0; }
+#portada { height: 260svh; position: relative; margin: -20px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); color: #F1F6F0; }
 #portada .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0E1913; }
 #portada .foto { position: absolute; left: 0; top: 0; max-width: none; }
 #portada .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #06100af0 0%, #06100a99 32%, transparent 62%); }
@@ -60,7 +60,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   #portada #paso1 { bottom: auto; top: 41%; gap: 8px; }
   #portada #paso1 img { display: none; }
   /* en vertical el ocelote queda abajo: su texto va arriba, sobre el asfalto */
-  #portada #paso2 { bottom: auto; top: 9svh; left: 16px; right: 16px; padding: 14px; border-radius: 10px; background: #06100ab3; }
+  #portada #paso2 { bottom: auto; top: max(9svh, 118px); left: 16px; right: 16px; padding: 14px; border-radius: 10px; background: #06100ab3; }
   #portada .shade { background: linear-gradient(0deg, #06100ac0 0%, #06100a66 40%, transparent 70%); }
 }
 .pop-senal { float: right; width: 52px; height: 52px; margin: 4px 0 2px 6px; }
@@ -96,6 +96,61 @@ h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01e
 .chip i { width: 10px; height: 10px; border-radius: 50%; display: block; }
 .chip[aria-pressed="false"] { opacity: .45; }
 .amen-key { color: var(--muted); font-size: 12px; }
+.leyenda { margin: 0 0 10px; }
+.mapbox > .views { margin: 0 0 4px; }
+.mapbox > .conn { margin-bottom: 6px; }
+.leyenda .switch { margin-top: 4px; }
+/* puntos del mapa: círculo del color del grupo; dentro, huella (felinos), pluma (aves) o ! (amenazadas) */
+.pt-ico i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #fff; background: var(--c); box-shadow: 0 1px 3px #0006; display: grid; place-items: center; font-style: normal; color: #fff; font-weight: 800; line-height: 1; }
+.pt-ico.sel i { border-width: 3.5px; box-shadow: 0 0 0 2px #14241B; }
+.pt-ico.pend i { border: 2px dashed var(--c); background: color-mix(in srgb, var(--c) 45%, #fff); }
+.pt-ico.pend i img { filter: brightness(0); }
+.pt-ico img { object-fit: contain; display: block; }
+.pt-ico b { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: #B3261E; border: 1px solid #fff; color: #fff; font: 800 9px/10px var(--font-body); text-align: center; }
+.pt-ico.nt i { outline: 2px solid #8A8F98; outline-offset: 2px; }
+.bang { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #B3261E; color: #fff; font-weight: 800; font-style: normal; font-size: 10px; vertical-align: -2px; }
+.grp img { width: 13px; height: 13px; object-fit: contain; vertical-align: -2px; margin-right: 5px; filter: brightness(0); }
+@media (prefers-color-scheme: dark) { .grp img { filter: none; } }
+/* especies con más registros */
+.top5 { margin-top: 12px; }
+.top5 h3 { font-family: var(--font-body); font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.top5 button { display: grid; grid-template-columns: 46px minmax(0, 1fr) 24px; gap: 10px; align-items: center; width: 100%; background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px 6px; cursor: pointer; text-align: left; }
+.top5 button:hover { background: var(--bg); }
+.top5 button[aria-pressed="true"] { border-color: var(--accent); background: var(--bg); }
+.top5 .ft { width: 46px; height: 46px; border-radius: 6px; object-fit: cover; display: block; }
+.top5 .sin { object-fit: contain; }
+.top5 .nm { display: block; font-size: 13px; line-height: 1.3; }
+.top5 .nm em { color: var(--muted); }
+.top5 .tr { display: block; height: 10px; margin-top: 4px; }
+.top5 .tr i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.top5 .vl { font-family: var(--font-mono); font-size: 13px; text-align: right; }
+/* ficha: la señal del animal va a la derecha de los primeros datos */
+.ficha { position: relative; }
+.ficha-senal { position: absolute; right: 0; top: 14px; width: 92px; height: 92px; }
+.ficha.con-senal dd:nth-of-type(-n+5) { padding-right: 100px; }
+/* video de cámara trampa, entre la portada y el mapa */
+#camara { position: relative; height: 100svh; overflow: hidden; background: #000; color: #F1F6F0; margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 24px calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+#camara .marco { position: absolute; inset: 0; overflow: hidden; }
+/* el video se pasa un 7 % por debajo del marco: así queda fuera la barra de datos de la cámara */
+#camara video { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% / .93); object-fit: cover; object-position: top; opacity: 0; filter: blur(10px); transition: opacity 1.4s linear, filter 1.4s linear; }
+#camara video.activo { opacity: 1; filter: none; }
+#camara .texto { position: absolute; right: 5vw; top: 8vh; max-width: 34ch; margin: 0; padding: 14px 18px; border-radius: 10px; background: #06100ab3; font-size: clamp(16px, 1.7vw, 22px); text-align: right; opacity: 0; transform: translateY(14px); transition: opacity 1.2s .8s, transform 1.2s .8s; }
+#camara.ver .texto { opacity: 1; transform: none; }
+#camara .btn { position: absolute; right: 5vw; bottom: 6vh; text-decoration: none; }
+@media (max-aspect-ratio: 1/1) {
+  /* en vertical el video va entero, sin cortar los lados */
+  #camara .marco { inset: auto 0 18vh 0; aspect-ratio: 16 / 8.37; }
+  #camara .texto { left: 16px; right: 16px; max-width: none; }
+}
+/* conteo con señal */
+.stat.muertos { display: flex; align-items: center; gap: 10px; }
+.stat.muertos img { width: 72px; height: 72px; }
+/* créditos */
+#portada .lidera { position: absolute; left: 14px; top: 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; text-shadow: 0 1px 4px #000; }
+#portada .lidera img { width: clamp(150px, 20vw, 280px); filter: drop-shadow(0 1px 4px #000a); }
+.quien { display: flex; align-items: center; gap: 16px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
+.quien img { width: 92px; flex: none; }
+.quien p { margin: 0; font-size: 14px; }
 .chip small { font-family: var(--font-mono); color: var(--muted); font-size: 12px; }
 .splist { margin: 0 0 10px; }
 .splist summary { cursor: pointer; font-weight: 600; font-size: 14px; }
@@ -211,8 +266,9 @@ label.f small { font-weight: 400; color: var(--muted); }
     <img class="foto" alt="Vista desde el aire: un carro pasa por la vía y en el pasto del borde yace un ocelote atropellado">
     <div class="shade"></div>
     <span class="credito">Foto: mrbencho | Nordeste Salvaje</span>
+    <div class="lidera"><img src="assets/logo/nordeste-salvaje-horizontal-blanco.png" alt="Nordeste Salvaje"></div>
     <div class="step" id="paso1">
-      <img src="assets/senal-ocelote.svg" alt="">
+      <img src="assets/senales/felino.png" alt="">
       <p class="kicker">Nordeste Salvaje · Antioquia, Colombia</p>
       <div class="titulo">Fauna en la Vía</div>
       <p>Mapa colombiano de fauna atropellada. Baja para acercarte ↓</p>
@@ -225,10 +281,15 @@ label.f small { font-weight: 400; color: var(--muted); }
     </div>
   </div>
 </section>
+<section id="camara" aria-label="Ocelote en cámara trampa">
+  <div class="marco"><video class="activo" src="assets/video/ocelote-benson.mp4" muted playsinline preload="auto" aria-label="Video de cámara trampa: un ocelote de noche"></video><video src="assets/video/ocelote-benson.mp4" muted playsinline preload="auto" aria-hidden="true"></video></div>
+  <p class="texto">Este es un proyecto de ciencia comunitaria creado por Nordeste Salvaje. Los datos de esta página han sido recopilados de manera voluntaria por distintas personas que habitan y recorren la región.</p>
+  <a class="btn irMapa" href="#contenido">Ver el mapa</a>
+</section>
 <div class="wrap" id="contenido">
   <header class="top">
     <div class="brand">
-      <img class="sign" id="senal" src="assets/senal-ocelote.svg" alt="">
+      <img class="sign" id="senal" src="assets/senales/felino.png" alt="">
       <div>
         <h1>Fauna en la Vía</h1>
         <p class="sub">Mapa colombiano de fauna atropellada. Cada foto con su ubicación se vuelve evidencia para pedir pasos de fauna.</p>
@@ -246,25 +307,29 @@ label.f small { font-weight: 400; color: var(--muted); }
   <main id="v-mapa" class="grid">
     <section class="panel mapbox" aria-label="Mapa de registros">
       <div class="chips" id="chips"></div>
+      <div class="views" role="group" aria-label="Vista del mapa">
+        <span class="vlabel">Vista</span>
+        <button type="button" class="seg" data-view="registros" aria-pressed="false">Solo registros</button>
+        <button type="button" class="seg" data-view="conectividad" aria-pressed="false">Conectividad del ocelote</button>
+        <button type="button" class="seg" data-view="bosque" aria-pressed="true">Bosque y carretera</button>
+        <button type="button" class="seg" data-view="satelite" aria-pressed="false">Satélite y vía</button>
+      </div>
+      <div class="conn" id="viewCtl">
+        <label class="op">Opacidad <input type="range" id="connOp" min="10" max="100" value="70" aria-label="Opacidad de la capa"></label>
+        <button class="btn ghost" id="connGo" type="button">Ir a la zona</button>
+      </div>
+      <div class="leyenda">
+      <label class="switch"><input type="checkbox" id="showPasos" checked> <span>Pasos de fauna <i class="paso-key" style="background:#F2B705"></i>elevado <i class="paso-key" style="background:#14241B"></i>subterráneo o bajo viaducto (tenues: sin verificar en campo)</span></label>
+      <label class="switch"><input type="checkbox" id="showPend"> Mostrar también registros sin validar</label>
+      <label class="switch"><input type="checkbox" id="soloAmen"> Solo especies amenazadas <span class="amen-key">(<i class="bang">!</i> CR, EN o VU; anillo gris: casi amenazada)</span></label>
+      </div>
       <details class="splist" id="splist" open>
         <summary>Ver una especie</summary>
         <div id="spGroups"></div>
         <p class="spnow" id="spNow" role="status" hidden></p>
       </details>
       <div id="map" class="lmap"></div>
-      <label class="switch"><input type="checkbox" id="showPasos" checked> <span>Pasos de fauna <i class="paso-key" style="background:#F2B705"></i>elevado <i class="paso-key" style="background:#14241B"></i>subterráneo o bajo viaducto (tenues: sin verificar en campo)</span></label>
-      <label class="switch"><input type="checkbox" id="showPend"> Mostrar también registros sin validar</label>
-      <label class="switch"><input type="checkbox" id="soloAmen"> Solo especies amenazadas <span class="amen-key">(anillo rojo: CR, EN o VU; anillo gris: casi amenazada)</span></label>
-      <div class="views" role="group" aria-label="Vista del mapa">
-        <span class="vlabel">Vista</span>
-        <button type="button" class="seg" data-view="registros" aria-pressed="false">Solo registros</button>
-        <button type="button" class="seg" data-view="conectividad" aria-pressed="false">Conectividad del ocelote</button>
-        <button type="button" class="seg" data-view="bosque" aria-pressed="true">Bosque y carretera</button>
-      </div>
-      <div class="conn" id="viewCtl">
-        <label class="op">Opacidad <input type="range" id="connOp" min="10" max="100" value="70" aria-label="Opacidad de la capa"></label>
-        <button class="btn ghost" id="connGo" type="button">Ir a la zona</button>
-      </div>
+      <div class="top5" id="top5"></div>
       <div id="viewInfo" class="viewinfo"></div>
       <p class="hint small" id="connHint" hidden>Imagen tomada de una diapositiva de conectividad funcional y ubicada sobre el mapa. En la zona UF2 se calzó con 14 registros de la hoja; en la UF1, con el registro del ocelote y la carretera. En las dos, la vía de la diapositiva cae a menos de 50 m de la carretera real. Los colores no tienen leyenda todavía. Cuando lleguen los archivos originales se reemplaza por la capa exacta.</p>
     </section>
@@ -326,6 +391,11 @@ label.f small { font-weight: 400; color: var(--muted); }
     </div>
     <div class="vlist" id="vlist" style="margin-top:14px"></div>
   </main>
+
+  <footer class="quien">
+    <picture><source srcset="assets/logo/nordeste-salvaje-blanco.png" media="(prefers-color-scheme: dark)"><img src="assets/logo/nordeste-salvaje-cafe.png" alt="Logo de Nordeste Salvaje"></picture>
+    <p><b>Fauna en la Vía</b> es un proyecto creado y liderado por <b>Nordeste Salvaje</b> (Yalí, Antioquia).</p>
+  </footer>
 
   <p class="foot">Falta para la versión final: escribir los reportes y las fotos en la hoja y el Drive, ingreso con clave para el biólogo, y las capas de conectividad ecológica sobre el mapa para cruzarlas con los puntos.</p>
 </div>
@@ -401,7 +471,7 @@ label.f small { font-weight: 400; color: var(--muted); }
   function layers() {
     return {
       osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }),
-      sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imágenes © Esri, Maxar, Earthstar Geographics" })
+      sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imágenes © Esri, Vantor, Earthstar Geographics, GIS User Community" })
     };
   }
   var map = L.map("map").setView([6.8, -74.8], 10), ml = layers();
@@ -420,11 +490,15 @@ label.f small { font-weight: 400; color: var(--muted); }
       lines: [],
       bounds: L.latLngBounds(CONN.map(function (c) { return c.b; }).reduce(function (a, b) { return a.concat(b); }, []))
     },
-    bosque: { layers: [], lines: [], bounds: null, data: null, ideam: null, src: "ideam", lI: [], lH: [] }
+    bosque: { layers: [], lines: [], bounds: null, data: null, ideam: null, src: "ideam", lI: [], lH: [] },
+    satelite: { layers: [], lines: [], bounds: null }
   };
-  var view = "bosque";
+  var view = "bosque", baseAntes = null;
   function nf(n, d) { return Number(n).toLocaleString("es-CO", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function setView(v) {
+    /* la vista satélite cambia el mapa base; al salir vuelve el que estaba */
+    if (v === "satelite" && view !== "satelite") { baseAntes = map.hasLayer(ml.sat) ? ml.sat : ml.osm; map.removeLayer(ml.osm); ml.sat.addTo(map); }
+    else if (view === "satelite" && v !== "satelite") { map.removeLayer(ml.sat); baseAntes.addTo(map); }
     view = v;
     Object.keys(VIEWS).forEach(function (k) {
       var V = VIEWS[k];
@@ -434,11 +508,11 @@ label.f small { font-weight: 400; color: var(--muted); }
     VIEWS[v].layers.forEach(function (l) { l.setOpacity(op); l.addTo(map); });
     VIEWS[v].lines.forEach(function (l) { l.addTo(map); });
     document.querySelectorAll(".seg").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === v); });
-    $("viewCtl").hidden = v === "registros";
+    $("viewCtl").hidden = v === "registros" || v === "satelite";
     $("connHint").hidden = v !== "conectividad";
-    $("viewInfo").innerHTML = v === "bosque" ? bosqueInfo() : "";
+    $("viewInfo").innerHTML = v === "bosque" ? bosqueInfo() : v === "satelite" ? '<p class="caveat">Prueba. La línea punteada es el trazado actual de la Autopista al Río Magdalena 2. Entre Maceo y la latitud 6.73, con el mapa acercado, la imagen satelital es de diciembre de 2013 y enero de 2014 (fechas que informa Esri, consultadas el 22 dic 2026). Más al norte hay imágenes de 2004 a 2025, y con el mapa alejado se ve otro mosaico.</p>' : "";
   }
-  document.querySelectorAll(".seg").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+  document.querySelectorAll(".seg").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); if (view === "satelite") map.setView([6.62, -74.795], 12); }); });
   $("connOp").addEventListener("input", function (e) { VIEWS[view].layers.forEach(function (l) { l.setOpacity(e.target.value / 100); }); });
   $("connGo").addEventListener("click", function () { var b = VIEWS[view].bounds; if (b) map.fitBounds(b, { padding: [20, 20] }); });
 
@@ -500,10 +574,13 @@ label.f small { font-weight: 400; color: var(--muted); }
     B.lH = [L.imageOverlay("capas/bosque-corredor.png", d.limites, { pane: "conn", opacity: .7, className: "px", alt: "Bosque en pie y bosque perdido en el corredor (Hansen)" })];
     B.lI = [L.imageOverlay("capas/ideam-corredor.png", d.limites, { pane: "conn", opacity: .7, className: "px", alt: "Bosque natural 2025 en el corredor (IDEAM)" })];
     B.layers = B.src === "ideam" ? B.lI : B.lH;
+    /* punteada amarilla con borde oscuro, para que se lea sobre la imagen */
+    VIEWS.satelite.lines = [L.polyline(d.via, { pane: "conn", color: "#14241B", weight: 5, opacity: .8, dashArray: "8 8", interactive: false }),
+      L.polyline(d.via, { pane: "conn", color: "#F2B705", weight: 3, dashArray: "8 8", interactive: false })];
     B.lines = [L.polyline(d.via, { pane: "conn", color: css("--ink"), weight: 3, opacity: .9 })];
     (Array.isArray(d.via[0][0]) ? d.via : [d.via]).forEach(function (l) { for (var i = 1; i < l.length; i++) viaSegs.push([l[i - 1], l[i]]); });
     drawPasos();
-    if (view === "bosque") setView("bosque");
+    if (view === "bosque" || view === "satelite") setView(view);
   }).catch(function () { VIEWS.bosque.data = null; $("viewInfo").innerHTML = '<p class="caveat">No se pudo cargar el análisis de bosque.</p>'; });
   setView(view);
   var ptLayer = L.layerGroup().addTo(map), markers = {};
@@ -575,22 +652,22 @@ label.f small { font-weight: 400; color: var(--muted); }
   $("showPasos").addEventListener("change", drawPasos);
 
   function visible() { return recs.filter(function (r) { return r.lat != null && (st.sp ? r.species === st.sp : st.groups[r.group]) && (r.status === "validado" || st.pend) && (!st.amen || (amenInfo(r) || {}).amenazada); }); }
-  /* la señal sigue al animal que se mira; si no hay una para él, queda la del ocelote */
+  /* la señal sigue al animal que se mira; si no hay una para él, queda la del felino */
   var SENALES = [
-    [/^Leopardus pardalis/, "ocelote"], [/^(Leopardus|Puma|Panthera|Herpailurus)\b/, "felino"],
+    [/^(Leopardus|Puma|Panthera|Herpailurus)\b/, "felino"],
     [/^(Alouatta|Aotus|Ateles|Cebus|Sapajus|Saimiri|Lagothrix|Saguinus|Oedipomidas|Callicebus|Plecturocebus|Cheracebus)\b/, "mono"],
     [/^(Tamandua|Myrmecophaga|Cyclopes)\b/, "oso-hormiguero"], [/^(Bradypus|Choloepus)\b/, "perezoso"], [/^(Dasypus|Cabassous)\b/, "armadillo"],
     [/^(Didelphis|Marmosa|Caluromys|Chironectes|Metachirus|Philander)\b/, "zarigueya"], [/^Cerdocyon\b/, "zorro"], [/^Hydrochoerus\b/, "chiguiro"],
     [/^Procyon\b/, "mapache"], [/^(Coragyps|Cathartes)\b/, "gallinazo"], [/^(Decapoda|Brachyura|Hypolobocera|Neostrengeria|Strengeriana)\b/, "cangrejo"],
-    [/^(Chiroptera|Phyllostomidae|Artibeus|Carollia|Phyllostomus|Desmodus|Glossophaga|Sturnira|Uroderma|Platyrrhinus|Noctilio|Saccopteryx|Molossus|Myotis|Eptesicus)\b/, "murcielago"],
+    [/^(Chiroptera|Phyllostomidae|Artibeus|Carollia|Phyllostomus|Desmodus|Glossophaga|Sturnira|Uroderma|Platyrrhinus|Noctilio|Saccopteryx|Molossus|Myotis|Eptesicus)\b/, "murcielago-batman"],
     [/^(Boa|Bothrops|Porthidium|Micrurus|Spilotes|Chironius|Erythrolamprus|Leptophis|Oxybelis|Epicrates|Corallus|Clelia|Drymarchon|Drymobius|Lampropeltis|Oxyrhopus|Sibon|Imantodes|Leptodeira|Dendrophidion|Mastigodryas|Phrynonax|Liotyphlops|Amerotyphlops|Atractus|Helicops|Ninia|Dipsas|Tantilla|Xenodon|Pseudoboa|Rhinobothryum|Serpentes)\b/, "serpiente"],
     [/^(Iguana|Basiliscus|Ameiva|Holcosus|Tupinambis|Anolis|Gonatodes|Cnemidophorus)\b/, "lagarto"]
   ];
   function senalDe(sp) {
-    for (var i = 0; i < SENALES.length; i++) if (SENALES[i][0].test(sp || "")) return SENALES[i][1] === "ocelote" ? "assets/senal-ocelote.svg" : "assets/senales/" + SENALES[i][1] + ".png";
-    return null;
+    for (var i = 0; i < SENALES.length; i++) if (SENALES[i][0].test(sp || "")) return "assets/senales/" + SENALES[i][1] + ".png";
+    return groupOf(sp) === "ave" ? "assets/senales/ave.png" : null;
   }
-  function ponerSenal(sp) { $("senal").src = senalDe(sp) || "assets/senal-ocelote.svg"; }
+  function ponerSenal(sp) { $("senal").src = senalDe(sp) || "assets/senales/felino.png"; }
   /* las tres concesiones son de cuarta generación (4G) */
   var CONCESIONES = { ARM: "Autopista Río Magdalena 2", ADN: "Autopistas del Nordeste (Conexión Norte)", VDN: "Vías del Nus" };
   function concesion(r) { return CONCESIONES[r.id.split("-")[0]] || null; }
@@ -608,23 +685,34 @@ label.f small { font-weight: 400; color: var(--muted); }
       '<div class="pt-m">' + (concesion(r) ? esc(concesion(r)) + " · 4G<br>" : "") + esc(r.id) + " · " + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "<br>" + fmtDate(r.date, r.hour) + " · " + (r.status === "validado" ? "Validado" : "Sin validar") + amenTxt(r) +
       (pasoTxt(r) ? "<br>" + esc(pasoTxt(r)) : "") + '<br><span class="mono">' + coordsTxt(r) + "</span></div></div>";
   }
-  function markStyle(r) {
-    var c = gcol(r.group), pend = r.status === "pendiente", dim = st.hl && st.hl !== r.road, sel = st.sel === r.id;
-    return { radius: sel ? 11 : 8, color: pend ? c : "#ffffff", weight: sel ? 3.5 : 2, dashArray: pend ? "3 3" : null, fillColor: c, fillOpacity: pend ? .25 : (dim ? .3 : .95), opacity: dim ? .35 : 1 };
+  function iconoPunto(r) {
+    var ai = amenInfo(r), sel = st.sel === r.id, felino = FELINOS.test(r.species), ave = r.group === "ave", am = ai && ai.amenazada;
+    /* más pequeños de lejos, para que no se amontonen */
+    var z = map.getZoom() || 10, t = z <= 9 ? [12, 20] : z <= 11 ? [15, 24] : [17, 28];
+    var d = t[felino || ave || am ? 1 : 0] + (sel ? 6 : 0), lado = Math.round(d * (ave ? .56 : .52));
+    var fig = function (n) { return '<img src="assets/' + n + '.png" width="' + lado + '" height="' + lado + '" alt="">'; };
+    var dentro = felino ? fig("huella") : ave ? fig("pluma") : am ? "!" : "";
+    var cls = "pt-ico" + (sel ? " sel" : "") + (r.status === "pendiente" ? " pend" : "") + (ai && !am ? " nt" : "");
+    /* felino o ave amenazados: la figura al centro y el ! en una esquina */
+    var marca = am && (felino || ave) ? "<b>!</b>" : "";
+    return L.divIcon({ className: cls, iconSize: [d, d], popupAnchor: [0, -d / 2], html: '<i style="--c:var(' + GROUPS[r.group][1] + ");font-size:" + (d - 8) + 'px">' + dentro + "</i>" + marca });
   }
+  function estiloPunto(r) {
+    var m = markers[r.id];
+    m.setIcon(iconoPunto(r)); m.setOpacity(st.hl && st.hl !== r.road ? .3 : 1); m.setZIndexOffset(st.sel === r.id ? 1000 : (amenInfo(r) || {}).amenazada ? 500 : 0);
+  }
+  map.on("zoomend", function () { recs.forEach(function (r) { if (markers[r.id]) estiloPunto(r); }); });
   function drawPoints() {
     ptLayer.clearLayers(); markers = {};
     visible().forEach(function (r) {
-      var ai = amenInfo(r);
-      if (ai) L.circleMarker([r.lat, r.lon], { radius: 14, color: ai.amenazada ? "#B3261E" : "#8A8F98", weight: ai.amenazada ? 3 : 2, fill: false, interactive: false }).addTo(ptLayer);
-      var m = L.circleMarker([r.lat, r.lon], markStyle(r)).addTo(ptLayer);
+      var m = L.marker([r.lat, r.lon], { icon: iconoPunto(r), title: r.species }).addTo(ptLayer);
+      markers[r.id] = m; estiloPunto(r);
       m.bindPopup(function () { return popupHtml(r); }, { maxWidth: 260, minWidth: 230 });
       m.on("click", function () {
         var prev = st.sel; st.sel = r.id;
-        [prev, r.id].forEach(function (id) { var rr = recs.filter(function (q) { return q.id === id; })[0]; if (rr && markers[id]) markers[id].setStyle(markStyle(rr)); });
+        [prev, r.id].forEach(function (id) { var rr = recs.filter(function (q) { return q.id === id; })[0]; if (rr && markers[id]) estiloPunto(rr); });
         drawDetail(); ponerSenal(r.species);
       });
-      markers[r.id] = m;
     });
   }
   function fitAll() {
@@ -648,7 +736,7 @@ label.f small { font-weight: 400; color: var(--muted); }
     ];
     $("spGroups").innerHTML = groups.map(function (g) {
       var list = names.filter(g[1]); if (!list.length) return "";
-      return '<div class="grp">' + g[0] + '</div><div class="chips">' + list.map(function (s) {
+      return '<div class="grp">' + (g[0] === "Felinos" ? '<img src="assets/huella.png" alt="">' : "") + g[0] + '</div><div class="chips">' + list.map(function (s) {
         var c = by[s][0].common;
         return '<button type="button" class="chip" data-sp="' + esc(s) + '" aria-pressed="' + (st.sp === s) + '">' + (c ? esc(c) + " " : "") + "<em>" + esc(s) + "</em> <small>" + by[s].length + "</small></button>";
       }).join("") + "</div>";
@@ -656,14 +744,35 @@ label.f small { font-weight: 400; color: var(--muted); }
     var p = $("spNow"); p.hidden = !st.sp;
     p.innerHTML = st.sp ? "Mostrando solo <em>" + esc(st.sp) + "</em> (" + (by[st.sp] || []).length + ' en el mapa). <button type="button" class="btn ghost" data-sp="">Ver todos</button>' : "";
   }
+  /* especies con más registros validados: sin domésticos ni "sin identificar"; en empate va primero la del registro más reciente.
+     Fotos de animal vivo (no la del atropello): assets/especies/, anotadas aquí; sin foto, va la señal. */
+  var FOTOS_ESPECIE = {};
+  function drawTop() {
+    var by = {};
+    recs.forEach(function (r) { if (r.status === "validado" && r.group !== "dom" && r.group !== "nd" && !/sin identificar/i.test(r.species)) (by[r.species] = by[r.species] || []).push(r); });
+    var reciente = function (s) { return Math.max.apply(null, by[s].map(function (r) { return r.date || 0; })); };
+    var names = Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || reciente(b) - reciente(a) || a.localeCompare(b); });
+    if (!names.length) { $("top5").innerHTML = ""; return; }
+    var top = names.slice(0, 5), max = by[top[0]].length, corte = by[top[top.length - 1]].length;
+    var fuera = names.slice(5).filter(function (s) { return by[s].length === corte; });
+    var nombre = function (s) { return by[s][0].common || s; };
+    $("top5").innerHTML = "<h3>Las 5 especies con más registros</h3>" + top.map(function (s) {
+      var r = by[s][0], foto = FOTOS_ESPECIE[s], senal = senalDe(s);
+      var img = foto ? '<img class="ft" src="' + foto + '" alt="">' : senal ? '<img class="ft sin" src="' + senal + '" alt="">' : '<span class="ft"></span>';
+      return '<button type="button" data-sp="' + esc(s) + '" aria-pressed="' + (st.sp === s) + '">' + img + '<span><span class="nm">' + (r.common ? esc(r.common) + " " : "") + "<em>" + esc(s) + "</em></span>" +
+        '<span class="tr"><i style="width:' + (by[s].length / max * 100) + "%;background:var(" + GROUPS[r.group][1] + ')"></i></span></span><span class="vl">' + by[s].length + "</span></button>";
+    }).join("") + (fuera.length ? '<p class="caveat">Empatan con ' + corte + " registros: " + fuera.map(function (s) { return esc(nombre(s)); }).join(", ") + ".</p>" : "");
+  }
   if (window.matchMedia("(max-width: 860px)").matches) $("splist").open = false;
-  $("splist").addEventListener("click", function (e) {
+  function verEspecie(e) {
     var b = e.target.closest("[data-sp]"); if (!b) return;
     st.sp = b.dataset.sp && b.dataset.sp !== st.sp ? b.dataset.sp : null;
-    st.sel = null; map.closePopup(); drawSpecies(); drawPoints(); drawDetail(); ponerSenal(st.sp);
+    st.sel = null; map.closePopup(); drawSpecies(); drawTop(); drawPoints(); drawDetail(); ponerSenal(st.sp);
     var pts = visible().map(function (r) { return [r.lat, r.lon]; });
     if (!st.sp) fitAll(); else if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 14 });
-  });
+  }
+  $("splist").addEventListener("click", verEspecie);
+  $("top5").addEventListener("click", verEspecie);
 
   function drawChips() {
     var vc = {}; recs.forEach(function (r) { if (r.status === "validado") vc[r.group] = (vc[r.group] || 0) + 1; });
@@ -675,7 +784,7 @@ label.f small { font-weight: 400; color: var(--muted); }
     var v = recs.filter(function (r) { return r.status === "validado"; }), sp = {}, roads = {};
     v.forEach(function (r) { sp[r.species] = 1; roads[r.road] = 1; });
     var withPhoto = v.filter(function (r) { return r.photoId || r.photo; }).length;
-    $("stats").innerHTML = '<div class="stat"><b>' + v.length + "</b><span>Registros validados</span></div>" +
+    $("stats").innerHTML = '<div class="stat muertos"><img src="assets/senales/calavera.png" alt=""><div><b>' + v.length + "</b><span>Registros validados</span></div></div>" +
       '<div class="stat"><b>' + Object.keys(sp).length + "</b><span>Especies</span></div>" +
       '<div class="stat"><b>' + withPhoto + "</b><span>Con foto</span></div>";
   }
@@ -696,12 +805,13 @@ label.f small { font-weight: 400; color: var(--muted); }
   function drawDetail() {
     var r = recs.filter(function (q) { return q.id === st.sel; })[0], el = $("detail");
     if (!r) { el.innerHTML = '<p class="empty">Toca un punto del mapa para ver el registro con su foto, tramo y coordenadas.</p>'; return; }
-    el.innerHTML = photoHtml(r) +
+    var senal = senalDe(r.species);
+    el.innerHTML = photoHtml(r) + '<div class="ficha' + (senal ? " con-senal" : "") + '">' + (senal ? '<img class="ficha-senal" src="' + senal + '" alt="">' : "") +
       '<dl class="dl"><dt>Especie</dt><dd><span class="tag" style="background:var(' + GROUPS[r.group][1] + ')">' + GROUPS[r.group][0] + "</span> " + title(r) + "</dd>" +
       "<dt>Registro</dt><dd>" + esc(r.id) + "</dd>" + (concesion(r) ? "<dt>Concesión</dt><dd>" + esc(concesion(r)) + "</dd><dt>Obra vial</dt><dd>Cuarta generación (4G)</dd>" : "") + "<dt>Tramo</dt><dd>" + esc(r.road) + (r.km ? ", PR " + esc(r.km) : "") + "</dd><dt>Fecha</dt><dd>" + fmtDate(r.date, r.hour) + "</dd>" +
       '<dt>Coordenadas</dt><dd class="mono">' + coordsTxt(r) + "</dd>" +
       (pasoTxt(r) ? "<dt>Paso de fauna</dt><dd>" + esc(pasoTxt(r)) + "</dd>" : "") +
-      "<dt>Estado</dt><dd>" + (r.status === "validado" ? '<span class="status">Validado</span>' : '<span class="status p">Sin validar</span>') + "</dd>" + "</dl>";
+      "<dt>Estado</dt><dd>" + (r.status === "validado" ? '<span class="status">Validado</span>' : '<span class="status p">Sin validar</span>') + "</dd>" + "</dl></div>";
   }
   function speciesOptions(sel) {
     return SPECIES.map(function (s) { return "<option" + (s[0] === sel ? " selected" : "") + ">" + esc(s[0]) + "</option>"; }).join("");
@@ -717,7 +827,7 @@ label.f small { font-weight: 400; color: var(--muted); }
         '<div class="acts"><button class="btn" type="button" data-ok="' + esc(r.id) + '">Validar</button><button class="btn no" type="button" data-no="' + esc(r.id) + '">Rechazar</button></div></div></article>';
     }).join("") : '<div class="panel"><p class="hint">No hay registros sin validar.</p></div>';
   }
-  function drawAll() { drawSpecies(); drawChips(); drawStats(); drawHot(); drawPoints(); drawDetail(); drawValidar(); }
+  function drawAll() { drawSpecies(); drawTop(); drawChips(); drawStats(); drawHot(); drawPoints(); drawDetail(); drawValidar(); }
 
   /* formulario */
   function fill() {
@@ -796,14 +906,14 @@ label.f small { font-weight: 400; color: var(--muted); }
   /* eventos */
   function n0(v) { return v !== "mapa"; }
   function show(v) {
-    $("portada").hidden = n0(v); ["mapa", "reportar", "validar"].forEach(function (n) { $("v-" + n).hidden = n !== v; $("t-" + n).setAttribute("aria-selected", n === v); });
+    $("portada").hidden = $("camara").hidden = n0(v); ["mapa", "reportar", "validar"].forEach(function (n) { $("v-" + n).hidden = n !== v; $("t-" + n).setAttribute("aria-selected", n === v); });
     try { history.replaceState(null, "", "#" + v); } catch (e) {}
     setTimeout(function () { map.invalidateSize(); pmap.invalidateSize(); }, 50);
   }
   document.querySelectorAll(".tab").forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.v); }); });
   $("chips").addEventListener("click", function (e) { var b = e.target.closest(".chip"); if (!b) return; var g = b.dataset.g, solo = GORDER.every(function (k) { return st.groups[k] === (k === g); }); GORDER.forEach(function (k) { st.groups[k] = solo || k === g; }); drawChips(); drawPoints(); });
   $("soloAmen").addEventListener("change", function (e) { st.amen = e.target.checked; drawPoints(); });
-  $("showPend").addEventListener("change", function (e) { st.pend = e.target.checked; drawSpecies(); drawPoints(); });
+  $("showPend").addEventListener("change", function (e) { st.pend = e.target.checked; drawSpecies(); drawTop(); drawPoints(); });
   $("hot").addEventListener("click", function (e) {
     var b = e.target.closest(".row"); if (!b) return;
     st.hl = st.hl === b.dataset.r ? null : b.dataset.r; drawHot(); drawPoints();
@@ -844,7 +954,7 @@ label.f small { font-weight: 400; color: var(--muted); }
       var rows = parseCSV(t), H = rows[0].map(function (x) { return x.trim(); });
       var ci = H.indexOf("nombre_cientifico"), cn = H.indexOf("categoria_nacional"), cu = H.indexOf("categoria_uicn");
       rows.slice(1).forEach(function (r) { if (r[ci]) AMEN[r[ci].trim()] = { nac: (r[cn] || "").trim(), uicn: (r[cu] || "").trim() }; });
-      drawSpecies(); drawPoints();
+      drawSpecies(); drawPoints(); drawTop();
     }).catch(function () {});
   }).catch(function () {
     $("banner").innerHTML = "<b>No se pudo leer la hoja.</b> Revisa que esté compartida como \"cualquier persona con el link puede ver\" y recarga.";
@@ -877,8 +987,24 @@ label.f small { font-weight: 400; color: var(--muted); }
       $("paso2").classList.toggle("off", t < .65);
     }
     addEventListener("scroll", draw, { passive: true }); addEventListener("resize", draw); img.addEventListener("load", draw);
-    sec.querySelectorAll(".irMapa").forEach(function (a) { a.addEventListener("click", function (ev) { ev.preventDefault(); $("contenido").scrollIntoView({ behavior: "smooth" }); }); });
-    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { scrollTo(0, b.dataset.v === "mapa" ? sec.offsetHeight : 0); draw(); }); });
+    /* el video corre solo cuando está a la vista */
+    var cam = $("camara"), videos = cam.querySelectorAll("video"), act = 0, aLaVista = false, DIS = 1.4;
+    function correr(v) { v.muted = true; var pl = v.play(); if (pl) pl.catch(function () { v.controls = true; }); }
+    function relevo() {
+      var sale = videos[act]; act = 1 - act; var entra = videos[act];
+      entra.currentTime = 0; correr(entra); entra.classList.add("activo"); sale.classList.remove("activo");
+    }
+    videos.forEach(function (v, i) {
+      v.addEventListener("timeupdate", function () { if (i === act && aLaVista && v.duration && v.duration - v.currentTime <= DIS) relevo(); });
+      v.addEventListener("ended", function () { if (i === act && aLaVista) relevo(); });
+    });
+    new IntersectionObserver(function (es) {
+      aLaVista = es[es.length - 1].isIntersecting;
+      cam.classList.toggle("ver", aLaVista);
+      if (aLaVista) correr(videos[act]); else videos.forEach(function (v) { v.pause(); });
+    }, { threshold: .4 }).observe(cam);
+    document.querySelectorAll(".irMapa").forEach(function (a) { a.addEventListener("click", function (ev) { ev.preventDefault(); $("contenido").scrollIntoView({ behavior: "smooth" }); }); });
+    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { scrollTo(0, b.dataset.v === "mapa" ? $("contenido").offsetTop : 0); draw(); }); });
     draw();
   })();
 })();

@@ -129,6 +129,10 @@ h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01e
 .ficha-senal { position: absolute; right: 0; top: 14px; width: 92px; height: 92px; }
 .ficha.con-senal dd:nth-of-type(-n+5) { padding-right: 100px; }
 /* video de cámara trampa, entre la portada y el mapa */
+/* paso a negro: la portada se oscurece abajo al final y el video nace del negro */
+#portada .fundido { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; opacity: 0; pointer-events: none; background: linear-gradient(transparent, #000 96%); }
+#camara::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40%; z-index: 1; pointer-events: none; background: linear-gradient(#000 4%, transparent); }
+#camara .texto, #camara .btn { z-index: 2; }
 #camara { position: relative; height: 100svh; overflow: hidden; background: #000; color: #F1F6F0; margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 24px calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
 #camara .marco { position: absolute; inset: 0; overflow: hidden; }
 /* el video se pasa un 7 % por debajo del marco: así queda fuera la barra de datos de la cámara */
@@ -146,8 +150,11 @@ h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 900; letter-spacing: -0.01e
 .stat.muertos { display: flex; align-items: center; gap: 10px; }
 .stat.muertos img { width: 72px; height: 72px; }
 /* créditos */
+.apoyo { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-size: 14px; }
+.apoyo img { width: 84px; }
+@media (prefers-color-scheme: light) { .apoyo img { filter: brightness(0); } }
 #portada .lidera { position: absolute; left: 14px; top: 12px; display: flex; align-items: center; gap: 8px; font-size: 12px; text-shadow: 0 1px 4px #000; }
-#portada .lidera img { width: clamp(150px, 20vw, 280px); filter: drop-shadow(0 1px 4px #000a); }
+#portada .lidera img { width: clamp(130px, 14vw, 200px); filter: drop-shadow(0 1px 4px #000a); }
 .quien { display: flex; align-items: center; gap: 16px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
 .quien img { width: 92px; flex: none; }
 .quien p { margin: 0; font-size: 14px; }
@@ -265,6 +272,7 @@ label.f small { font-weight: 400; color: var(--muted); }
   <div class="stage">
     <img class="foto" alt="Vista desde el aire: un carro pasa por la vía y en el pasto del borde yace un ocelote atropellado">
     <div class="shade"></div>
+    <div class="fundido"></div>
     <span class="credito">Foto: mrbencho | Nordeste Salvaje</span>
     <div class="lidera"><img src="assets/logo/nordeste-salvaje-horizontal-blanco.png" alt="Nordeste Salvaje"></div>
     <div class="step" id="paso1">
@@ -396,6 +404,7 @@ label.f small { font-weight: 400; color: var(--muted); }
     <picture><source srcset="assets/logo/nordeste-salvaje-blanco.png" media="(prefers-color-scheme: dark)"><img src="assets/logo/nordeste-salvaje-cafe.png" alt="Logo de Nordeste Salvaje"></picture>
     <p><b>Fauna en la Vía</b> es un proyecto creado y liderado por <b>Nordeste Salvaje</b> (Yalí, Antioquia).</p>
   </footer>
+  <div class="apoyo"><span>Con el apoyo de</span><img src="assets/logo/buflow-blanco.png" alt="Buflow"></div>
 
   <p class="foot">Falta para la versión final: escribir los reportes y las fotos en la hoja y el Drive, ingreso con clave para el biólogo, y las capas de conectividad ecológica sobre el mapa para cruzarlas con los puntos.</p>
 </div>
@@ -985,6 +994,7 @@ label.f small { font-weight: 400; color: var(--muted); }
       img.style.top = clamp(H * mix(.5, .42, e) - mix(.5, tall ? .8 : .5, e) * h, H - h, 0) + "px";
       $("paso1").classList.toggle("off", t > .25);
       $("paso2").classList.toggle("off", t < .65);
+      sec.querySelector(".fundido").style.opacity = clamp((t - .75) / .25, 0, 1);
     }
     addEventListener("scroll", draw, { passive: true }); addEventListener("resize", draw); img.addEventListener("load", draw);
     /* el video corre solo cuando está a la vista */
